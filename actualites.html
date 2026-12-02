@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="style.css">
 </head><body class=""><header class="top"><div class="wrap bar"><a class="logo" href="index.html"><b>12<sup>ème</sup> Avenue</b><span>Barber</span></a>
 <nav><a href="index.html">Accueil</a><a href="equipe.html">L'équipe</a><a href="actualites.html" class="on">Actualités</a><a href="infos.html">Horaires & accès</a></nav>
-<a class="btn small" href="tel:">Appeler</a>
+<a class="btn small" href="tel:+33981704810">Appeler</a>
 <details class="burger"><summary aria-label="Menu"><i></i><i></i><i></i></summary>
 <div><a href="index.html">Accueil</a><a href="equipe.html">L'équipe</a><a href="actualites.html">Actualités</a><a href="infos.html">Horaires & accès</a></div></details>
 </div></header><main>
@@ -23,8 +23,39 @@
 </section>
 </main><footer><div class="wrap foot">
 <div><a class="logo" href="index.html"><b>12<sup>ème</sup> Avenue</b><span>Barber</span></a><p>Coiffeur homme &amp; barbier.</p></div>
-<div><h4>Le salon</h4><p>[Adresse à compléter]<br>[Code postal · Ville]<br>[Téléphone]</p></div>
-<div><h4>Horaires <em class="tbc">exemple</em></h4><p>Mar – Ven : 9h30 – 19h30<br>Samedi : 9h00 – 19h30<br>Dimanche &amp; lundi : fermé</p></div>
-<div><h4>Suivez-nous</h4><p><a href="#">Instagram</a><br><a href="#">TikTok</a><br><a href="#">Snapchat</a></p></div>
+<div><h4>Le salon</h4><p>12 avenue Sidoine Apollinaire<br>69009 Lyon<br><a href="tel:+33981704810">09 81 70 48 10</a><br><a class="more" href="https://maps.app.goo.gl/5AwcVQ87ZEUdydtr8" target="_blank" rel="noopener">Itinéraire →</a></p></div>
+<div><h4>Horaires</h4><p>Mar – Jeu, Sam : 9h30 – 19h30<br>Vendredi : 9h30 – 12h, 14h – 19h30<br>Dimanche : 9h30 – 19h<br>Lundi : fermé</p></div>
+<div><h4>Suivez-nous</h4><p>Instagram<br>TikTok<br>Snapchat<br><em class="tbc">comptes à fournir</em></p></div>
 </div><div class="wrap legal"><span>© 2026 12ème Avenue Barber</span><span><a href="#">Mentions légales</a> · <a href="admin.html">Espace gérant</a></span></div></footer>
-<a class="callbar" href="tel:">Appeler le salon</a></body></html>
+<a class="callbar" href="tel:+33981704810">Appeler le salon</a>
+<script>
+(function () {
+  var semaine = [[[570,1140]],[],[[570,1170]],[[570,1170]],[[570,1170]],[[570,720],[840,1170]],[[570,1170]]];
+  var jours = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  var p = {};
+  new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Paris', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+  var jour = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday);
+  var now = p.hour * 60 + +p.minute;
+  var h = function (m) { return Math.floor(m / 60) + 'h' + ('0' + m % 60).slice(-2); };
+
+  document.querySelectorAll('.hours tr[data-day="' + jour + '"]').forEach(function (tr) {
+    tr.classList.add('today');
+    tr.querySelector('th').insertAdjacentHTML('beforeend', " <em>aujourd'hui</em>");
+  });
+
+  var status = document.querySelector('.status');
+  if (!status) return;
+  var texte, ouvert = false;
+  semaine[jour].forEach(function (c) {
+    if (now >= c[0] && now < c[1]) { ouvert = true; texte = "Ouvert actuellement, jusqu'à " + h(c[1]); }
+  });
+  for (var i = 0; !texte && i <= 7; i++) {
+    var d = (jour + i) % 7;
+    var suivant = semaine[d].filter(function (c) { return i > 0 || c[0] > now; })[0];
+    if (suivant) texte = 'Fermé actuellement, ouvre ' + (i === 0 ? '' : i === 1 ? 'demain ' : jours[d] + ' ') + 'à ' + h(suivant[0]);
+  }
+  status.classList.toggle('off', !ouvert);
+  status.querySelector('span').textContent = texte;
+})();
+</script></body></html>
