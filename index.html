@@ -7,10 +7,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head><body class=""><header class="top"><div class="wrap bar"><a class="logo" href="index.html"><b>12<sup>ème</sup> Avenue</b><span>Barber</span></a>
-<nav><a href="index.html" class="on">Accueil</a><a href="equipe.html">L'équipe</a><a href="actualites.html">Actualités</a><a href="infos.html">Horaires & accès</a></nav>
+<nav><a href="index.html" class="on">Accueil</a><a href="index.html#tarifs">Tarifs</a><a href="equipe.html">L'équipe</a><a href="actualites.html">Actualités</a><a href="infos.html">Horaires & accès</a></nav>
 <a class="btn small" href="tel:+33981704810">Appeler</a>
 <details class="burger"><summary aria-label="Menu"><i></i><i></i><i></i></summary>
-<div><a href="index.html">Accueil</a><a href="equipe.html">L'équipe</a><a href="actualites.html">Actualités</a><a href="infos.html">Horaires & accès</a></div></details>
+<div><a href="index.html">Accueil</a><a href="index.html#tarifs">Tarifs</a><a href="equipe.html">L'équipe</a><a href="actualites.html">Actualités</a><a href="infos.html">Horaires & accès</a></div></details>
 </div></header>
 <main>
 <section class="hero"><div class="wrap grid">
@@ -37,6 +37,11 @@
     <figure class="g3"><img src="img/produits.jpg" alt="Miroirs et produits"><figcaption>Les produits</figcaption></figure>
     <figure class="g4"><img src="img/plafond.jpg" alt="Plafond lumineux en nid d'abeille"><figcaption>La signature</figcaption></figure>
   </div>
+</section>
+
+<section class="wrap block" id="tarifs">
+  <div class="title row"><div><p class="eyebrow">Tarifs</p><h2>Les prestations</h2></div><a class="link" href="https://www.planity.com/12eme-avenue-barber-69009-lyon" target="_blank" rel="noopener">Réserver sur Planity →</a></div>
+  <div class="tarifs"><div class="panel"><h3>Coupes &amp; soins</h3><ul><li><div><b>Coupe homme</b><span>30 min</span></div><i></i><strong>15 €</strong></li><li><div><b>Coupe junior garçon</b><span>30 min</span></div><i></i><strong>12 €</strong></li><li><div><b>Coupe + barbe</b><span>45 min</span></div><i></i><strong>20 €</strong></li><li><div><b>Soins capillaires</b><span>15 min</span></div><i></i><strong><small>dès</small> 5 €</strong></li></ul></div><div class="panel"><h3>Barbe</h3><ul><li><div><b>Barbe classique</b><span>30 min</span></div><i></i><strong>8 €</strong></li><li><div><b>Taillage de barbe</b><span>30 min · ciseaux + rasoir</span></div><i></i><strong>10 €</strong></li><li><div><b>Rasage à l’ancienne</b><span>15 min</span></div><i></i><strong>8 €</strong></li></ul></div></div>
 </section>
 
 <section class="wrap block">
@@ -71,6 +76,7 @@
 <a class="callbar" href="tel:+33981704810">Appeler le salon</a>
 <script>
 (function () {
+  document.querySelectorAll('.burger a').forEach(function (a) { a.onclick = function () { a.closest('details').open = false; }; });
   var semaine = [[[570,1140]],[],[[570,1170]],[[570,1170]],[[570,1170]],[[570,720],[840,1170]],[[570,1170]]];
   var jours = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   var p = {};

@@ -7,10 +7,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head><body class=""><header class="top"><div class="wrap bar"><a class="logo" href="index.html"><b>12<sup>ème</sup> Avenue</b><span>Barber</span></a>
-<nav><a href="index.html">Accueil</a><a href="equipe.html">L'équipe</a><a href="actualites.html" class="on">Actualités</a><a href="infos.html">Horaires & accès</a></nav>
+<nav><a href="index.html">Accueil</a><a href="index.html#tarifs">Tarifs</a><a href="equipe.html">L'équipe</a><a href="actualites.html" class="on">Actualités</a><a href="infos.html">Horaires & accès</a></nav>
 <a class="btn small" href="tel:+33981704810">Appeler</a>
 <details class="burger"><summary aria-label="Menu"><i></i><i></i><i></i></summary>
-<div><a href="index.html">Accueil</a><a href="equipe.html">L'équipe</a><a href="actualites.html">Actualités</a><a href="infos.html">Horaires & accès</a></div></details>
+<div><a href="index.html">Accueil</a><a href="index.html#tarifs">Tarifs</a><a href="equipe.html">L'équipe</a><a href="actualites.html">Actualités</a><a href="infos.html">Horaires & accès</a></div></details>
 </div></header><main>
 <article class="wrap reading">
   <a class="link" href="actualites.html">← Toutes les actualités</a>
@@ -35,6 +35,7 @@
 <a class="callbar" href="tel:+33981704810">Appeler le salon</a>
 <script>
 (function () {
+  document.querySelectorAll('.burger a').forEach(function (a) { a.onclick = function () { a.closest('details').open = false; }; });
   var semaine = [[[570,1140]],[],[[570,1170]],[[570,1170]],[[570,1170]],[[570,720],[840,1170]],[[570,1170]]];
   var jours = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   var p = {};

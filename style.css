@@ -63,6 +63,18 @@ main>.band+.block:last-child{padding-top:96px}
 .gallery figcaption{position:absolute;left:0;bottom:0;right:0;padding:36px 18px 14px;background:linear-gradient(transparent,rgba(0,0,0,.85));font:600 14px Cinzel,serif;letter-spacing:.08em}
 .g1{grid-column:span 2}.g2{grid-row:span 2}.g2 img{object-position:30% 40%}.g3{grid-row:span 2}.g4{grid-column:span 2}
 
+#tarifs{scroll-margin-top:40px}
+.tarifs{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.tarifs h3{color:var(--or);margin-bottom:6px}
+.tarifs ul{list-style:none}
+.tarifs li{display:flex;align-items:baseline;gap:12px;padding:15px 0;border-bottom:1px solid var(--line)}
+.tarifs li:last-child{border:0;padding-bottom:0}
+.tarifs li b{display:block;font-weight:600}
+.tarifs li span{display:block;color:var(--gris);font-size:13px}
+.tarifs li i{flex:1;min-width:16px;border-bottom:1px dotted var(--line)}
+.tarifs li strong{font:600 22px Cinzel,serif;color:var(--or);white-space:nowrap}
+.tarifs li small{font:400 13px Manrope,sans-serif;color:var(--gris)}
+
 .team{display:grid;grid-template-columns:1fr 1fr;gap:28px}
 .barber{background:var(--panel);border:1px solid var(--line);border-radius:4px;overflow:hidden}
 .portrait{position:relative;height:330px;display:grid;place-items:center;overflow:hidden;background:repeating-linear-gradient(90deg,#241a11 0 10px,#0f0c09 10px 17px)}
@@ -189,12 +201,13 @@ input,textarea,select{width:100%;background:var(--panel);border:1px solid var(--
   .burger div{position:absolute;right:0;top:52px;background:var(--panel);border:1px solid var(--line);width:220px;padding:8px}
   .burger div a{display:block;padding:10px 12px}
   .hero{padding-top:36px}
-  .hero .grid,.two,.split,.featured,.team,.posts,.services,.editor{grid-template-columns:1fr}
+  .hero .grid,.two,.split,.featured,.team,.posts,.services,.editor,.tarifs{grid-template-columns:1fr}
   .hero .grid{gap:40px}
   .visual img{height:460px;border-radius:180px 180px 4px 4px}
   .visual .hex{width:260px;left:-80px}
   .services>div{padding:22px 0}
   .block{padding-top:64px}
+  .tarifs .panel{padding:24px 18px}
   .gallery{grid-template-columns:1fr 1fr;grid-template-rows:200px 240px 200px}
   .g2,.g3{grid-row:auto}.g1,.g4{grid-column:span 2}.g2,.g3{grid-column:span 1}
   .split img{height:340px}
