@@ -78,98 +78,97 @@ $$('.ruche').forEach((svg, n) => {
   new IntersectionObserver(([e]) => { const a = vu; vu = e.isIntersecting; if (vu && !a) requestAnimationFrame(tour); }).observe(svg);
 });
 
-/* ---------- le dégradé : la tondeuse suit le défilement ---------- */
-const fade = $('.fade');
-let majFade = () => {};
-if (fade) {
-  const toile = $('.toile', fade), cv = $('canvas', fade), g = cv.getContext('2d'), tond = $('.tondeuse', fade), lis = $$('.passes li', fade);
-  const tons = ['#1a110b', '#2a1b11', '#3a2718'];
-  const bandes = [[.76, 1.02], [.52, .78], [.28, .54]];
-  let W, H, etats = [], poils = [], chute = [], prog = -1, vis = 0, actif = false;
-  const hasard = (() => { let s = 7; return () => (s = s * 16807 % 2147483647) / 2147483647; })();
+/* ---------- la traversée : un tunnel de tubes LED en nid d'abeille, le salon au bout ---------- */
+const tunnel = $('.tunnel');
+let majTunnel = () => {};
+if (tunnel) {
+  const cv = $('canvas', tunnel), g = cv.getContext('2d'), photo = $('.bout', tunnel), fin = $('.fin', tunnel);
+  const mots = [['Coupe', 3.1], ['Barbe', 5.7], ['Rasage', 8.3]];
+  const N = 26, FOND = 11.8, sin = Math.sin, cos = Math.cos, TAU = Math.PI * 2;
+  let W, H, K, base, camFin, cible = 0, q = 0, vx = 0, vy = 0, sx = 0, sy = 0, vu = false;
+  const lisse = (a, b, x) => { x = borne((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+  let net = 2, lent = 0, der = 0; // si l'appareil peine, on baisse la définition du dessin
   const mesure = () => {
-    const w = toile.clientWidth, h = toile.clientHeight;
-    if (!w || (w === W && Math.abs(h - H) < 90)) return;
-    W = w; H = h;
-    const dpr = Math.min(devicePixelRatio, 1.75);
+    W = cv.clientWidth; H = cv.clientHeight;
+    const dpr = Math.min(devicePixelRatio, W > 900 ? 1.5 : 2, net);
     cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const pas = Math.max(6.5, Math.sqrt(W * H / 11000)), long = Math.min(34, H * .05);
-    poils = [];
-    for (let y = -long; y < H + 6; y += pas) for (let x = -6; x < W + 10; x += pas) {
-      const py = y + (hasard() - .5) * pas * 1.5, k = borne((.92 - py / H) / .6), px = x + (hasard() - .5) * pas * 1.5;
-      poils.push({ x: px, y: py, a: Math.sin(px / 90 + py / 130) * .32 + (hasard() - .5) * .5, l: long * (.75 + hasard() * .5),
-        f: 1.1 + (long * .82) * Math.pow(k, 1.7), t: hasard() * 3 | 0,
-        b: py / H > bandes[0][0] + .01 ? 0 : py / H > bandes[1][0] + .01 ? 1 : py / H > bandes[2][0] ? 2 : 3 });
+    K = Math.hypot(W, H) * .56;
+    base = W > H ? 0 : Math.PI / 6;
+    camFin = FOND - K / (Math.hypot(W, H) * .6 + 40);
+  };
+  // un trait de lumière : âme blanche et halo chaud en couches fines
+  const HALO = [[15, .022], [11, .03], [7.5, .045], [4.6, .08], [2.6, .16]];
+  const neon = (trace, e, l, a) => {
+    g.beginPath(); trace();
+    g.globalAlpha = a; g.strokeStyle = '#1f1b17'; g.lineWidth = e; g.stroke();
+    if (l < .02) return;
+    g.strokeStyle = '#ffc069';
+    for (const [k, o] of HALO) if (e * k > 2) { g.globalAlpha = a * l * o; g.lineWidth = e * k; g.stroke(); }
+    g.strokeStyle = '#fffaf0'; g.globalAlpha = a * l; g.lineWidth = e; g.stroke();
+  };
+  const PRES = .14, PAS = .433, DEC = .072;
+  const dessine = t => {
+    g.globalAlpha = 1; g.clearRect(0, 0, W, H); g.lineCap = g.lineJoin = 'round';
+    const cam = -.3 + (camFin + .3) * q, tour = (1 - q) * .5;
+    const fuite = 1 - lisse(.72, .98, q); // le point de fuite se recentre à l'arrivée
+    const px = sx * fuite, py = sy * fuite;
+    // point m (0 à 23) du pourtour hexagonal, à la profondeur z, projeté à l'écran
+    const projette = (m, z) => {
+      const d = Math.max(PRES, z - cam), a = base + tour + (FOND - z) * .018, r = K / d, c = m >> 2, u = (m & 3) / 4, b1 = a + c * TAU / 6, b2 = b1 + TAU / 6, f = 1 - .6 * Math.min(1, 1 / d);
+      return [W / 2 + px * f + (cos(b1) * (1 - u) + cos(b2) * u) * r, H / 2 + py * f + (sin(b1) * (1 - u) + sin(b2) * u) * r];
+    };
+    const segment = (m1, z1, m2, z2) => {
+      if (Math.max(z1, z2) - cam <= PRES) return;
+      const A = projette(m1, z1), B = projette(m2, z2);
+      g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]);
+    };
+    // la photo du salon, vue par l'ouverture du fond
+    const bord = [0, 4, 8, 12, 16, 20].map(m => projette(m, FOND)), rf = K / (FOND - cam);
+    const ox = (bord[0][0] + bord[3][0]) / 2, oy = (bord[0][1] + bord[3][1]) / 2;
+    const s = Math.min(1, 2.04 * rf / Math.min(W, H));
+    photo.style.transform = `translate(${ox - W / 2}px,${oy - H / 2}px) scale(${s})`;
+    photo.style.clipPath = q > .995 ? 'none' : `polygon(${bord.map(p => `${((p[0] - ox) / s + W / 2).toFixed(1)}px ${((p[1] - oy) / s + H / 2).toFixed(1)}px`).join(',')})`;
+    photo.style.opacity = .35 + lisse(0, .5, q) * .65;
+    const lum = z => lisse(z - .9, z + .3, cam * 1.12 + 3.6) * (.74 + .26 * sin(t / 620 - z * 1.15));
+    const large_ = d => borne(K / Math.max(d, .3) * .0085, .6, 11);
+    neon(() => { bord.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); }, large_(FOND - cam), Math.max(.5, lum(FOND)), 1);
+    // alvéoles des parois et mots, du plus loin au plus proche
+    let loin = FOND;
+    for (let j = N; j >= -2; j--) {
+      const z = j * PAS + .3, d = z - cam;
+      for (const [mot, zm] of mots) if (zm < loin && zm >= z) ecris(mot, zm - cam, px, py);
+      loin = z;
+      if (d + PAS < PRES) break;
+      const zig = m => z + ((m + j) & 1 ? DEC : -DEC);
+      neon(() => { for (let m = 0; m < 24; m++) if ((m + j) & 1) segment(m, z + DEC, m, Math.min(FOND, z + PAS - DEC)); }, large_(d + PAS / 2), lum(z + PAS / 2), 1);
+      if (d + DEC > PRES) neon(() => { for (let m = 0; m < 24; m++) segment(m, zig(m), (m + 1) % 24, zig(m + 1)); }, large_(d), lum(z), lisse(-.1, .45, d));
     }
-    prepare(dpr); avant = null;
-    vis = -1;
+    g.globalAlpha = 1;
+    const f = lisse(.86, .99, q);
+    fin.style.opacity = f; fin.style.transform = `translateY(${(1 - f) * 40}px)`;
   };
-  const lame = q => { // position de la lame selon la progression
-    const k = Math.min(2, q * 3 | 0), u = borne(q * 3 - k), e = u < .5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u);
-    const T = (bandes[k][1] - bandes[k][0]) * H, sens = k % 2 ? -1 : 1, d = e * (W + T * 3.3) - T * .1;
-    return { k, sens, T, x: sens > 0 ? d : W - d, y: (bandes[k][0] + bandes[k][1]) / 2 * H };
+  const ecris = (mot, d, px, py) => {
+    if (d < .42 || d > 2.9) return;
+    const a = lisse(2.9, 1.9, d) * lisse(.42, .85, d), taille = Math.min(K * .3, W * .3) / d;
+    g.globalAlpha = a; g.fillStyle = '#fff4de'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `500 ${taille.toFixed(1)}px Cinzel, Georgia, serif`;
+    g.fillText(mot, W / 2 + px * .5, H / 2 + py * .5);
   };
-  // quatre états dessinés une seule fois ; à l'écran on ne fait que raccorder deux états au niveau de la lame
-  const prepare = dpr => etats = [0, 1, 2, 3].map(n => {
-    const t = document.createElement('canvas'), c = t.getContext('2d');
-    t.width = cv.width; t.height = cv.height; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.lineCap = 'round';
-    for (const coupe of [true, false]) tons.forEach((ton, i) => {
-      c.strokeStyle = ton; c.lineWidth = coupe ? 1.5 : 2.3; c.beginPath();
-      for (const o of poils) if (o.t === i && (o.b < n) === coupe) {
-        const l = coupe ? Math.min(o.l, o.f) : o.l;
-        c.moveTo(o.x, o.y); c.lineTo(o.x + Math.sin(o.a) * l, o.y + Math.cos(o.a) * l);
-      }
-      c.stroke();
-    });
-    return t;
-  });
-  const morceau = (t, a, b) => {
-    a = borne(a, 0, W); b = borne(b, 0, W);
-    if (b - a < .5) return;
-    const r = cv.width / W;
-    g.drawImage(t, a * r, 0, (b - a) * r, cv.height, a, 0, b - a, H);
+  const boucle = t => {
+    if (!vu) return;
+    q += (cible - q) * .13; if (Math.abs(cible - q) < .0004) q = cible;
+    sx += (vx - sx) * .06; sy += (vy - sy) * .06;
+    lent = borne(lent + (t - der > 26 && t - der < 200 ? 1 : -.5), 0, 40); der = t;
+    if (lent > 30 && net > .75) { net = net > 1 ? 1 : .75; lent = 0; mesure(); }
+    dessine(t); requestAnimationFrame(boucle);
   };
-  let avant = null;
-  const dessine = () => {
-    g.clearRect(0, 0, W, H);
-    const L = lame(borne(vis, 0, .9999)), fin = vis >= 1;
-    if (fin) morceau(etats[3], 0, W);
-    else {
-      morceau(etats[L.sens > 0 ? L.k + 1 : L.k], 0, L.x);
-      morceau(etats[L.sens > 0 ? L.k : L.k + 1], L.x, W);
-    }
-    if (actif && !calme && avant && avant.k === L.k && (L.x - avant.x) * L.sens > 0) {
-      const a = Math.min(avant.x, L.x), b = Math.max(avant.x, L.x);
-      for (const o of poils) if (o.b === L.k && o.x >= a && o.x < b && chute.length < 260 && Math.random() < .22)
-        chute.push({ x: o.x, y: o.y, vx: L.sens * (1 + Math.random() * 3), vy: -1 - Math.random() * 2, r: Math.random() * 6, vr: (Math.random() - .5) * .3, l: 5 + Math.random() * 9 });
-    }
-    avant = L;
-    g.strokeStyle = tons[0]; g.lineWidth = 1.8; g.beginPath();
-    chute = chute.filter(c => c.y < H + 20);
-    for (const c of chute) {
-      c.vy += .35; c.x += c.vx; c.y += c.vy; c.r += c.vr;
-      g.moveTo(c.x, c.y); g.lineTo(c.x + Math.cos(c.r) * c.l, c.y + Math.sin(c.r) * c.l);
-    }
-    g.stroke();
-    // la tondeuse : dessin 200 x 520, lame en haut, tournée dans le sens de la passe
-    const s = L.T / 176;
-    tond.style.transform = `translate(${L.x}px,${L.y}px) rotate(${L.sens * 90}deg) scale(${s}) translate(-100px,-14px)`;
-    lis.forEach((li, i) => li.classList.toggle('fait', i < 3 ? vis * 3 > i + .35 : vis > .97));
-  };
-  let tourne = false;
-  const tour = () => {
-    const d = prog - vis;
-    vis = vis < 0 || Math.abs(d) < .0006 ? prog : vis + d * .16;
-    dessine();
-    if (actif && (vis !== prog || chute.length)) requestAnimationFrame(tour); else tourne = false;
-  };
-  majFade = () => {
-    const r = fade.getBoundingClientRect(), q = calme ? 1 : borne(-r.top / (r.height - innerHeight) * 1.12 - .02);
-    if (q !== prog || vis < 0) { prog = q; if (actif && !tourne) { tourne = true; requestAnimationFrame(tour); } }
-  };
-  mesure();
-  new ResizeObserver(() => { mesure(); majFade(); }).observe(toile);
-  new IntersectionObserver(([e]) => { actif = e.isIntersecting; if (!actif) chute = []; majFade(); }, { rootMargin: '20% 0px' }).observe(fade);
+  majTunnel = () => { const r = tunnel.getBoundingClientRect(); cible = borne(-r.top / (r.height - innerHeight) * 1.1); };
+  if (!calme) {
+    tunnel.classList.add('vivant');
+    mesure(); new ResizeObserver(mesure).observe(cv);
+    tunnel.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { vx = (e.clientX / innerWidth - .5) * W * .22; vy = (e.clientY / innerHeight - .5) * H * .22; } });
+    new IntersectionObserver(([e]) => { const a = vu; vu = e.isIntersecting; if (vu && !a) { majTunnel(); q = cible; requestAnimationFrame(boucle); } }).observe(tunnel);
+  }
 }
 
 /* ---------- miroir qui suit la souris sur les tarifs ---------- */
@@ -212,9 +211,9 @@ const defile = () => {
   attente = false;
   const y = scrollY, d = y - av; av = y;
   if (top_) { top_.classList.toggle('solid', y > 60); if (Math.abs(d) > 3) top_.classList.toggle('cache', d > 0 && y > 300); }
-  if (barre) barre.classList.toggle('bas', !!hero && y < (fade ? fade.offsetTop + fade.offsetHeight - innerHeight * .9 : innerHeight * .7));
+  if (barre) barre.classList.toggle('bas', !!hero && y < (tunnel ? tunnel.offsetTop + tunnel.offsetHeight - innerHeight * .9 : innerHeight * .7));
   if (plan && !calme && y < innerHeight) plan.style.transform = `translate(${dx}px,${y * .16 + dy}px)`;
-  majFade();
+  majTunnel();
   if (visite && large.matches) {
     const r = visite.getBoundingClientRect();
     if (r.top < innerHeight && r.bottom > 0) {
@@ -232,18 +231,4 @@ addEventListener('resize', () => { taille(); demande(); });
 addEventListener('load', () => { taille(); demande(); });
 if (document.fonts) document.fonts.ready.then(() => { taille(); demande(); });
 taille(); defile();
-
-/* ---------- filtres (journal et espace gérant) ---------- */
-const filtres = $$('.filters button'), fiches = $$('[data-cat]'), cherche = $('#recherche');
-const trie = () => {
-  const c = ($('.filters .on') || {}).value || '', q = cherche ? cherche.value.trim().toLowerCase() : '';
-  fiches.forEach(f => f.hidden = !!(c && f.dataset.cat !== c) || !!(q && !f.textContent.toLowerCase().includes(q)));
-};
-filtres.forEach(b => b.onclick = () => { filtres.forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); trie(); });
-if (cherche) cherche.oninput = trie;
-$$('.del').forEach(b => b.onclick = () => {
-  const it = b.closest('.item'), av = document.createElement('div');
-  av.className = 'annule'; av.innerHTML = '<span>Article supprimé.</span><button>Annuler</button>';
-  it.replaceWith(av); $('button', av).onclick = () => av.replaceWith(it);
-});
 }
