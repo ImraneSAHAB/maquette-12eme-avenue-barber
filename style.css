@@ -2,7 +2,7 @@
 :root{--noir:#0b0a09;--noyer:#3b2314;--noyer2:#2a180d;--carreau:#e8e5e0;--encre:#171310;--led:#fff4de;--or:#d9b36c;--ambre:#e3a82f;--gris:#aea69a;--gris2:#5f574e;--line:rgba(255,244,222,.16);--ease:cubic-bezier(.2,.75,.2,1)}
 @view-transition{navigation:auto}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
-html{scroll-padding-top:90px;-webkit-text-size-adjust:100%;background:var(--noir)}
+html{overflow-x:clip;scroll-padding-top:90px;-webkit-text-size-adjust:100%;background:var(--noir)}
 body{background:var(--noir);color:var(--led);font:400 17px/1.6 'Hanken Grotesk',system-ui,sans-serif;overflow-x:clip}
 img{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
@@ -135,7 +135,7 @@ h3{font-size:24px}
 .rail .haut{align-self:flex-start;margin-top:15vh}.rail .bas{align-self:flex-end;margin-bottom:9vh}
 
 /* équipe : les miroirs ronds du salon */
-.noyer{background:repeating-linear-gradient(90deg,var(--noyer) 0 34px,#301b0f 34px 37px,#432919 37px 40px)}
+.noyer{overflow:hidden;background:repeating-linear-gradient(90deg,var(--noyer) 0 34px,#301b0f 34px 37px,#432919 37px 40px)}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,100px)}
 .barbier{text-align:center}
 .pend{display:block;transform-origin:50% 20px;transform:rotate(var(--a,0deg));will-change:transform}

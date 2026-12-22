@@ -186,11 +186,12 @@ if (miroir && matchMedia('(hover:hover) and (pointer:fine)').matches && !calme) 
 /* ---------- miroirs pendus : ils balancent avec le défilement ---------- */
 const pends = $$('.pend').map((el, i) => ({ el, a: i ? -5 : 6, v: 0, vu: false }));
 let balance = false;
+const butee = large.matches ? 14 : 7; // moins d'amplitude sur téléphone, pour rester dans l'écran
 const tourPend = () => {
   let bouge = false;
   for (const o of pends) {
     if (!o.vu) continue;
-    o.v += -o.a * .0045; o.v *= .985; o.a = borne(o.a + o.v, -14, 14);
+    o.v += -o.a * .0045; o.v *= .985; o.a = borne(o.a + o.v, -butee, butee);
     if (Math.abs(o.a) + Math.abs(o.v) > .02) bouge = true;
     o.el.style.setProperty('--a', o.a.toFixed(3) + 'deg');
   }
