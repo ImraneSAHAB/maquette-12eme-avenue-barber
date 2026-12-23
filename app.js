@@ -9,7 +9,7 @@ const borne = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const oeil = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) { e.target.classList.add('in'); oeil.unobserve(e.target); }
 }), { threshold: .12, rootMargin: '0px 0px -6% 0px' });
-$$('[data-r],[data-l],.tubesj').forEach(e => oeil.observe(e));
+$$('[data-r],.tubesj').forEach(e => oeil.observe(e));
 
 /* ---------- menu ---------- */
 const menu = $('.menu');
@@ -45,38 +45,6 @@ $$('.status').forEach(s => { s.classList.toggle('off', !ouvert); $('span', s).te
 /* ---------- interrupteur du plafond ---------- */
 const scene = $('.scene'), inter = $('.inter');
 if (scene) inter.onclick = () => inter.setAttribute('aria-pressed', scene.classList.toggle('allume'));
-
-/* ---------- ruches LED : la lumière suit la souris ---------- */
-$$('.ruche').forEach((svg, n) => {
-  const R = 92, w = R * Math.sqrt(3), W = 1900, H = 1000, pt = (x, y) => x.toFixed(1) + ' ' + y.toFixed(1);
-  let d = '';
-  for (let r = -1; r * R * 1.5 < H + R; r++) for (let c = -1; c * w < W + w; c++) {
-    const x = c * w + (r & 1 ? w / 2 : 0), y = r * R * 1.5;
-    d += `M${pt(x - w / 2, y + R / 2)}L${pt(x - w / 2, y - R / 2)}L${pt(x, y - R)}L${pt(x + w / 2, y - R / 2)}`;
-  }
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
-  svg.innerHTML = `<defs><radialGradient id="g${n}"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-    <mask id="m${n}" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><circle r="430" cx="1400" cy="380" fill="url(#g${n})"/></mask></defs>
-    <path class="base" d="${d}"/><g mask="url(#m${n})"><path class="lum" d="${d}"/><path d="${d}"/></g>`;
-  if (calme) return;
-  const rond = $('circle', svg), hote = svg.parentElement;
-  let x = 1400, y = 380, cx = x, cy = y, souris = false, vu = false;
-  hote.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse') return;
-    const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
-    cx = q.x; cy = q.y; souris = true;
-  });
-  hote.addEventListener('pointerleave', () => souris = false);
-  const tour = t => {
-    if (!vu) return;
-    if (!souris) { cx = W / 2 + Math.cos(t / 2600) * 420; cy = H / 2 + Math.sin(t / 1900) * 260; }
-    x += (cx - x) * .07; y += (cy - y) * .07;
-    rond.setAttribute('cx', x); rond.setAttribute('cy', y);
-    requestAnimationFrame(tour);
-  };
-  new IntersectionObserver(([e]) => { const a = vu; vu = e.isIntersecting; if (vu && !a) requestAnimationFrame(tour); }).observe(svg);
-});
 
 /* ---------- la traversée : un tunnel de tubes LED en nid d'abeille, le salon au bout ---------- */
 const tunnel = $('.tunnel');
@@ -171,18 +139,6 @@ if (tunnel) {
   }
 }
 
-/* ---------- miroir qui suit la souris sur les tarifs ---------- */
-const miroir = $('.miroir');
-if (miroir && matchMedia('(hover:hover) and (pointer:fine)').matches && !calme) {
-  let x = 0, y = 0, mx = 0, my = 0, vu = false;
-  const im = $$('img', miroir), liste = $('.menuprix');
-  const tour = () => { x += (mx - x) * .14; y += (my - y) * .14; miroir.style.transform = `translate(${x}px,${y}px)`; if (vu) requestAnimationFrame(tour); };
-  liste.addEventListener('pointermove', e => { mx = e.clientX + 40; my = e.clientY; });
-  liste.addEventListener('pointerenter', e => { x = mx = e.clientX + 40; y = my = e.clientY; vu = true; miroir.classList.add('vu'); tour(); });
-  liste.addEventListener('pointerleave', () => { vu = false; miroir.classList.remove('vu'); });
-  $$('a', liste).forEach((a, i) => a.addEventListener('pointerenter', () => im.forEach((e, k) => e.classList.toggle('on', k === i % im.length))));
-}
-
 /* ---------- miroirs pendus : ils balancent avec le défilement ---------- */
 const pends = $$('.pend').map((el, i) => ({ el, a: i ? -5 : 6, v: 0, vu: false }));
 let balance = false;
@@ -205,7 +161,6 @@ pends.forEach(o => {
 
 /* ---------- défilement ---------- */
 const top_ = $('.top'), barre = $('.callbar'), visite = $('.visite'), rail = $('.rail'), hero = $('.hero');
-const cadres = $$('.rail figure'), plan = $('.plan');
 let av = scrollY, attente = false;
 const taille = () => { if (visite) visite.style.height = large.matches ? innerHeight + rail.scrollWidth - racine.clientWidth + 'px' : ''; };
 const defile = () => {
@@ -213,20 +168,16 @@ const defile = () => {
   const y = scrollY, d = y - av; av = y;
   if (top_) { top_.classList.toggle('solid', y > 60); if (Math.abs(d) > 3) top_.classList.toggle('cache', d > 0 && y > 300); }
   if (barre) barre.classList.toggle('bas', !!hero && y < (tunnel ? tunnel.offsetTop + tunnel.offsetHeight - innerHeight * .9 : innerHeight * .7));
-  if (plan && !calme && y < innerHeight) plan.style.transform = `translate(${dx}px,${y * .16 + dy}px)`;
   majTunnel();
   if (visite && large.matches) {
     const r = visite.getBoundingClientRect();
     if (r.top < innerHeight && r.bottom > 0) {
       rail.style.transform = `translateX(${-borne(-r.top, 0, r.height - innerHeight)}px)`;
-      if (!calme) cadres.forEach(f => { const b = f.getBoundingClientRect(); f.style.setProperty('--p', borne((racine.clientWidth - b.left) / (racine.clientWidth + b.width))); });
     }
   }
   if (d) pends.forEach(o => o.vu && pousse(o, borne(d * .0016, -.12, .12)));
 };
-let dx = 0, dy = 0;
 const demande = () => { if (!attente) { attente = true; requestAnimationFrame(defile); } };
-if (hero) hero.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { dx = (.5 - e.clientX / innerWidth) * 22; dy = (.5 - e.clientY / innerHeight) * 16; demande(); } });
 addEventListener('scroll', demande, { passive: true });
 addEventListener('resize', () => { taille(); demande(); });
 addEventListener('load', () => { taille(); demande(); });
