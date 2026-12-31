@@ -133,7 +133,16 @@ h3{font-size:24px}
 .clou{position:absolute;left:50%;top:0;width:min(10%,40px);transform:translateX(-50%)}
 .barbier h3{font-size:clamp(30px,3.4vw,46px);margin-top:24px}
 .barbier p{color:#d3c4b5;max-width:38ch;margin:12px auto 0}
-.barbier .savoir{color:var(--led)}
+
+/* avis : la note Google, puis les mots des clients Planity */
+.avis{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(48px,7vw,112px);align-items:start}
+.note{display:flex;align-items:center;gap:24px;margin-top:32px;color:var(--gris2);font-size:16px}
+.note b{font:500 clamp(88px,10vw,144px)/1 Cinzel,Georgia,serif;color:var(--encre)}
+.etoiles{display:block;width:120px;margin-bottom:8px;fill:#8a5a16}
+.mots{margin:16px 0 24px}
+.mots li{padding:24px 0;border-bottom:1px solid rgba(23,19,16,.16)}
+.mots blockquote{font-size:clamp(20px,1.9vw,26px);line-height:1.35}
+.mots span{display:block;margin-top:8px;font-size:15px;color:var(--gris2)}
 
 /* horaires : un tube par jour */
 .deux{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(40px,7vw,110px);align-items:center}
@@ -168,6 +177,16 @@ dl dd a{text-decoration:underline;text-underline-offset:5px;text-decoration-thic
 .split img{width:100%;height:min(74vh,620px);object-fit:cover}
 .split p{margin-top:16px;color:var(--gris2);max-width:46ch}
 .split .btn{margin-top:32px}
+
+/* mentions légales */
+.textes{display:grid;gap:64px}
+.textes section{display:grid;grid-template-columns:.8fr 1.2fr;gap:24px clamp(40px,7vw,110px);border-top:1px solid var(--line);padding-top:32px}
+.textes h2{font-size:clamp(24px,2.2vw,32px)}
+.textes section>:not(h2){grid-column:2;max-width:60ch}
+.textes h2+*{grid-row:1}
+.textes dt:first-child{margin-top:0}
+.textes dd{font-size:18px}
+.textes .tbc{white-space:normal}
 
 /* pied */
 footer{background:var(--noir);padding:clamp(80px,9vw,128px) 0 32px}
@@ -219,3 +238,4 @@ footer{background:var(--noir);padding:clamp(80px,9vw,128px) 0 32px}
   .js [data-r]{opacity:1;transform:none}
   .js .nuit{opacity:0}.js .scene:not(.allume) .nuit{opacity:.93}.tubes{display:none}
 }
+@media(max-width:900px){.avis,.textes section{grid-template-columns:1fr}.textes section>:not(h2){grid-column:1}.textes h2+*{grid-row:auto}}
